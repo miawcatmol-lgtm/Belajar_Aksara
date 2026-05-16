@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SATERA.AI - Platform Literasi Aksara Nusantara</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue-vibrant: #3B82F6;
+            --blue-sky: #0EA5E9;
+            --blue-baby: #E0F2FE;
+            --pink-accent: #FF8DA1;
+            --pure-white: #FFFFFF;
+            --text-main: #1E293B;
+            --correct: #4ADE80;
+            --wrong: #F87171;
+        }
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            /* Latar belakang dominan Biru Baby dengan gradien lembut */
+            background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 110px;
+        }
+        .cute-card {
+            background: var(--pure-white);
+            border-radius: 2.5rem;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+        }
+        .btn-blue {
+            background-color: var(--blue-sky);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-blue:hover:not(:disabled) {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(14, 165, 233, 0.3);
+        }
+        .selection-active {
+            border: 4px solid var(--blue-vibrant) !important;
+            background-color: #F0F9FF !important;
+            transform: scale(1.02);
+        }
+        .aksara-text {
+            font-family: 'Noto Sans Javanese', 'Noto Sans Buginese', 'Arial Unicode MS', sans-serif;
+            font-size: 3.8rem;
+            color: var(--blue-vibrant);
+            font-weight: bold;
+            line-height: 1.1;
+            text-shadow: 1px 1px 0px white;
+        }
+        .bottom-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-top: 2px solid white;
+            border-radius: 2.5rem 2.5rem 0 0;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+        }
+        .nav-item { transition: all 0.3s ease; color: #94A3B8; }
+        .nav-item.active { color: var(--blue-vibrant); transform: translateY(-5px); }
+        
+        .progress-bar { height: 14px; background: #E2E8F0; border-radius: 20px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, var(--blue-sky), var(--pink-accent)); transition: width 0.6s ease; }
+        
+        .logo-box {
+            background: var(--pure-white);
+            border: 4px solid var(--pink-accent);
+            box-shadow: 0 8px 20px rgba(255, 141, 161, 0.1);
+        }
+        .history-card { border-left: 6px solid var(--blue-vibrant); transition: all 0.2s; }
+        
+        .indicator-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .dot-correct { background-color: var(--correct); }
+        .dot-wrong { background-color: var(--wrong); }
+
+        .community-post {
+            border: 1px solid #F1F5F9;
+            transition: transform 0.2s;
+        }
+        .translation-badge {
+            background: var(--blue-baby);
+            color: var(--blue-vibrant);
+            padding: 4px 16px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 10px;
+            display: inline-block;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .animate-float { animation: float 3s infinite ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="w-full max-w-md mx-auto p-4">
+        
+        <!-- 1. SateraID (LOGIN SCREEN) -->
+        <section id="login-screen" class="cute-card p-10 text-center mt-10 animate-pop">
+            <div class="mb-10 flex justify-center">
+                <div class="w-32 h-32 logo-box rounded-[3rem] flex items-center justify-center animate-float">
+                    <i class="fas fa-feather-alt text-6xl text-[var(--pink-accent)] transform -rotate-12"></i>
+                </div>
+            </div>
+            <span class="bg-blue-100 text-[var(--blue-sky)] text-[10px] font-extrabold px-4 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">SateraID</span>
+            <h1 class="text-4xl font-bold text-[var(--blue-sky)] mb-2">SATERA.AI</h1>
+            <p class="text-sm text-slate-500 mb-12 font-medium">Platform Literasi Aksara Nusantara</p>
+            
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="Masukkan Nama" 
+                    class="w-full p-5 rounded-[2rem] bg-slate-50 border-2 border-transparent focus:border-[var(--blue-sky)] outline-none transition-all text-center font-bold text-xl">
+                <button onclick="loginUser()" class="w-full btn-blue py-5 rounded-[2rem] font-bold text-xl shadow-lg">Mulai Belajar 🚀</button>
+            </div>
+        </section>
+
+        <!-- 2. SateraDashboard -->
+        <section id="main-dashboard" class="hidden">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl border-2 border-white shadow-sm overflow-hidden bg-white">
+                        <img src="" id="user-avatar" alt="User">
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg leading-tight">Halo, <span id="display-name" class="text-[var(--blue-vibrant)]">Pengguna</span>!</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[9px] bg-blue-500 text-white px-3 py-1 rounded-full font-bold shadow-sm uppercase">Penerus Aksara</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="w-12 h-12 bg-white rounded-2xl shadow-sm text-slate-400 flex items-center justify-center text-xl hover:text-[var(--blue-vibrant)] transition"><i class="fas fa-bell"></i></button>
+            </div>
+
+            <div class="bg-gradient-to-br from-[var(--blue-vibrant)] to-[var(--pink-accent)] p-6 rounded-[2.5rem] text-white mb-8 shadow-md relative overflow-hidden">
+                <i class="fas fa-robot absolute -right-6 -bottom-6 text-8xl opacity-20"></i>
+                <div class="relative z-10">
+                    <h3 class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-brain"></i> AI Rekomendasi</h3>
+                    <p id="ai-suggestion" class="text-xs opacity-95 leading-relaxed font-medium">Siap untuk petualangan hari ini? Selesaikan kuis untuk meningkatkan skor literasimu.</p>
+                </div>
+            </div>
+
+            <div class="cute-card p-6 mb-8">
+                <h3 class="font-bold text-xs uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+                    <i class="fas fa-chart-line text-[var(--blue-sky)]"></i> Statistik Belajar
+                </h3>
+                <div class="h-40 w-full">
+                    <canvas id="miniStatsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-xs uppercase tracking-widest text-slate-400">Aktivitas Terakhir</h3>
+                    <button onclick="showSection('history-list')" class="text-[10px] font-bold text-[var(--blue-sky)] underline font-bold uppercase">Lihat Semua</button>
+                </div>
+                <div id="dashboard-history" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- 3. AksaraLearn (Selection) -->
+        <section id="mode-selection" class="hidden">
+            <h2 class="text-2xl font-bold mb-8 text-[var(--blue-vibrant)]">AksaraLearn</h2>
+            
+            <div class="cute-card p-6 mb-8">
+                <h3 class="text-xs font-bold uppercase text-slate-400 mb-5">Pilih Tingkat</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="selectLevel('Mudah', this)" class="level-btn p-4 rounded-[2rem] bg-slate-50 flex flex-col items-center transition-all relative">
+                        <span class="text-[10px] font-bold">DASAR</span>
+                        <div class="check-mark hidden absolute -top-2 -right-2 w-7 h-7 bg-green-500 rounded-full text-white text-[10px] flex items-center justify-center border-4 border-white shadow-sm"><i class="fas fa-check"></i></div>
+                    </button>
+                    <button onclick="selectLevel('Sedang', this)" class="level-btn p-4 rounded-[2rem] bg-slate-50 flex flex-col items-center transition-all relative">
+                        <span class="text-[10px] font-bold">KATA</span>
+                        <div class="check-mark hidden absolute -top-2 -right-2 w-7 h-7 bg-green-500 rounded-full text-white text-[10px] flex items-center justify-center border-4 border-white shadow-sm"><i class="fas fa-check"></i></div>
+                    </button>
+                    <button onclick="selectLevel('Sulit', this)" class="level-btn p-4 rounded-[2rem] bg-slate-50 flex flex-col items-center transition-all relative">
+                        <span class="text-[10px] font-bold">KALIMAT</span>
+                        <div class="check-mark hidden absolute -top-2 -right-2 w-7 h-7 bg-green-500 rounded-full text-white text-[10px] flex items-center justify-center border-4 border-white shadow-sm"><i class="fas fa-check"></i></div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="cute-card p-6 mb-8">
+                <h3 class="text-xs font-bold uppercase text-slate-400 mb-5">Wilayah Aksara</h3>
+                <div class="space-y-3">
+                    <button onclick="selectRegion('Sasak', this)" class="region-btn w-full p-5 rounded-[2rem] bg-slate-50 flex justify-between items-center transition-all">
+                        <div class="flex items-center gap-4"><span class="text-2xl">🏝️</span><span class="font-bold">Aksara Sasak</span></div>
+                        <div class="check-mark hidden w-7 h-7 bg-green-500 rounded-full text-white text-[10px] flex items-center justify-center border-4 border-white"><i class="fas fa-check"></i></div>
+                    </button>
+                    <button onclick="selectRegion('Bima', this)" class="region-btn w-full p-5 rounded-[2rem] bg-slate-50 flex justify-between items-center transition-all">
+                        <div class="flex items-center gap-4"><span class="text-2xl">🐎</span><span class="font-bold">Aksara Bima</span></div>
+                        <div class="check-mark hidden w-7 h-7 bg-green-500 rounded-full text-white text-[10px] flex items-center justify-center border-4 border-white"><i class="fas fa-check"></i></div>
+                    </button>
+                    <button onclick="selectRegion('Sumbawa', this)" class="region-btn w-full p-5 rounded-[2rem] bg-slate-50 flex justify-between items-center transition-all">
+                        <div class="flex items-center gap-4"><span class="text-2xl">📜</span><span class="font-bold">Aksara Sumbawa</span></div>
+                        <div class="check-mark hidden w-7 h-7 bg-green-500 rounded-full text-white text-[10px] flex items-center justify-center border-4 border-white"><i class="fas fa-check"></i></div>
+                    </button>
+                </div>
+            </div>
+            
+            <button id="start-btn" onclick="startQuiz()" disabled class="w-full py-6 rounded-[2.5rem] font-bold text-xl opacity-50 bg-slate-300 text-white cursor-not-allowed transition-all shadow-md">Mulai StatQuiz 🚀</button>
+        </section>
+
+        <!-- 4. AksaraConvert (Tools) -->
+        <section id="tools-trans" class="hidden">
+            <h2 class="text-2xl font-bold mb-8 text-[var(--blue-vibrant)]">AksaraConvert</h2>
+            
+            <div class="cute-card p-8">
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 block">Pilih Target Aksara</label>
+                <select id="convert-target" onchange="transliterate()" class="w-full p-4 rounded-3xl bg-slate-50 border-none font-bold mb-6 outline-none focus:ring-2 focus:ring-[var(--blue-sky)] shadow-inner">
+                    <option value="Sasak">Sasak (Hanacaraka)</option>
+                    <option value="Bima">Bima (Mbojo)</option>
+                    <option value="Sumbawa">Sumbawa (Jontal)</option>
+                </select>
+
+                <div class="relative">
+                    <textarea id="latin-input" oninput="transliterate()" class="w-full p-6 bg-slate-50 rounded-[2.5rem] outline-none font-bold text-xl mb-6 h-32 focus:ring-2 focus:ring-[var(--blue-sky)] shadow-inner" placeholder="Ketik kata latin..."></textarea>
+                    <button onclick="playSateraVoice()" class="absolute bottom-10 right-4 w-12 h-12 bg-[var(--blue-sky)] text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+
+                <div class="bg-blue-50/50 p-10 rounded-[2.5rem] text-center border-2 border-dashed border-blue-200 min-h-[160px] flex items-center justify-center shadow-inner">
+                    <div id="aksara-output" class="aksara-text">...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SateraCommunity (Social) -->
+        <section id="community-feed" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-[var(--blue-vibrant)]">SateraCommunity</h2>
+                <button class="w-10 h-10 bg-[var(--blue-sky)] text-white rounded-full shadow-lg flex items-center justify-center"><i class="fas fa-plus"></i></button>
+            </div>
+            
+            <div class="space-y-6 pb-4">
+                <div class="cute-card p-5 community-post">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-10 h-10 rounded-full border-2 border-blue-200" alt="Avatar">
+                        <div>
+                            <p class="text-xs font-bold">Lalu Wahyu</p>
+                            <p class="text-[8px] text-slate-400 font-bold uppercase">Mataram • Sasak</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-3xl text-center mb-4">
+                        <p class="aksara-text text-3xl">ꦲꦤꦏꦱꦱꦏ</p>
+                        <p class="text-[9px] text-blue-400 mt-2 font-bold italic">"Anak Sasak"</p>
+                    </div>
+                    <div class="flex gap-6 text-slate-400">
+                        <button class="text-xs font-bold hover:text-red-500 transition"><i class="fas fa-heart mr-1"></i> 128</button>
+                        <button class="text-xs font-bold hover:text-blue-500 transition"><i class="fas fa-comment mr-1"></i> 24</button>
+                    </div>
+                </div>
+
+                <div class="cute-card p-5 community-post">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dinda" class="w-10 h-10 rounded-full border-2 border-blue-200" alt="Avatar">
+                        <div>
+                            <p class="text-xs font-bold">Dinda Putri</p>
+                            <p class="text-[8px] text-slate-400 font-bold uppercase">Sumbawa • Jontal</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-3xl text-center mb-4">
+                        <p class="aksara-text text-3xl">ᨅᨄᨄ</p>
+                        <p class="text-[9px] text-blue-400 mt-2 font-bold italic">"Bapapa"</p>
+                    </div>
+                    <div class="flex gap-6 text-slate-400">
+                        <button class="text-xs font-bold text-red-500 transition"><i class="fas fa-heart mr-1"></i> 245</button>
+                        <button class="text-xs font-bold hover:text-blue-500 transition"><i class="fas fa-comment mr-1"></i> 12</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. StatQuiz (Learning Interface) -->
+        <section id="quiz-screen" class="hidden">
+            <div class="cute-card p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <span class="bg-blue-100 text-[var(--blue-sky)] text-[8px] font-extrabold px-3 py-1 rounded-full uppercase mb-1 inline-block">StatQuiz</span>
+                        <h3 id="quiz-info" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">SASAK • MUDAH</h3>
+                    </div>
+                    <span class="text-sm font-bold text-[var(--blue-sky)] bg-blue-50 px-5 py-2 rounded-full"><span id="q-count">1</span> / 5</span>
+                </div>
+                <div class="progress-bar mb-12"><div id="progress-fill" class="progress-fill" style="width: 20%"></div></div>
+                <div class="flex flex-col items-center py-12 bg-slate-50 rounded-[3.5rem] mb-8 relative border-4 border-white shadow-inner">
+                    <div id="aksara-display" class="aksara-text mb-2">ꦲ</div>
+                    <!-- Fitur Terjemahan di Pembelajaran -->
+                    <div id="aksara-meaning" class="translation-badge">Arti: ...</div>
+                    
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-6">Tebak Terjemahan</p>
+                    <button onclick="playQuizVoice()" class="absolute bottom-6 right-8 w-12 h-12 bg-white rounded-full text-[var(--blue-sky)] shadow-sm flex items-center justify-center hover:scale-110 transition">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+                <div id="options-grid" class="grid grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- 7. History List -->
+        <section id="history-list" class="hidden">
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('main-dashboard')" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-slate-400 shadow-sm">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <h2 class="text-xl font-bold text-[var(--blue-vibrant)]">Riwayat Belajar</h2>
+            </div>
+            <div id="history-container" class="space-y-4"></div>
+        </section>
+
+        <!-- 8. Result Screen -->
+        <section id="result-screen" class="hidden">
+            <div class="cute-card p-12 text-center">
+                <div class="mb-10 flex justify-center">
+                    <div class="w-32 h-32 logo-box rounded-[3rem] flex items-center justify-center animate-bounce">
+                        <i class="fas fa-feather-alt text-6xl text-[var(--blue-sky)] transform -rotate-12"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold mb-2">Hebat!</h2>
+                <div class="bg-slate-50 p-10 rounded-[3.5rem] mb-10 shadow-inner border-2 border-white">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Skor Akhir</p>
+                    <h3 id="final-score" class="text-7xl font-bold text-[var(--blue-sky)]">0</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="startQuiz()" class="py-6 rounded-[2rem] font-bold bg-slate-200 text-slate-600 hover:bg-slate-300 transition-all text-sm uppercase">Ulangi</button>
+                    <button onclick="showSection('main-dashboard')" class="btn-blue py-6 rounded-[2rem] font-bold shadow-md text-sm uppercase">Selesai</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav id="navbar" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bottom-nav h-24 flex justify-around items-center px-8 z-50">
+            <button onclick="showSection('main-dashboard')" class="nav-item flex flex-col items-center gap-1 active" id="nav-home">
+                <i class="fas fa-th-large text-xl"></i><span class="text-[8px] font-extrabold uppercase tracking-widest">Home</span>
+            </button>
+            <button onclick="showSection('mode-selection')" class="nav-item flex flex-col items-center gap-1" id="nav-learn">
+                <i class="fas fa-graduation-cap text-xl"></i><span class="text-[8px] font-extrabold uppercase tracking-widest">Learn</span>
+            </button>
+            <button onclick="showSection('tools-trans')" class="nav-item flex flex-col items-center gap-1" id="nav-tools">
+                <i class="fas fa-sync-alt text-xl"></i><span class="text-[8px] font-extrabold uppercase tracking-widest">Convert</span>
+            </button>
+            <button onclick="showSection('community-feed')" class="nav-item flex flex-col items-center gap-1" id="nav-community">
+                <i class="fas fa-users text-xl"></i><span class="text-[8px] font-extrabold uppercase tracking-widest">Social</span>
+            </button>
+            <button onclick="showSection('history-list')" class="nav-item flex flex-col items-center gap-1" id="nav-history">
+                <i class="fas fa-history text-xl"></i><span class="text-[8px] font-extrabold uppercase tracking-widest">History</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script>
+        let miniChartInstance = null;
+        let state = { username: '', level: '', region: '', currentIndex: 0, score: 0, questions: [], history: [], currentAnswers: [] };
+
+        const db = {
+            Sasak: {
+                Mudah: [ { q: 'ꦲ', a: ['Ha', 'Na', 'Ca', 'Ra'], c: 0, m: 'Aksara Ha' }, { q: 'ꦤ', a: ['Ma', 'Na', 'Ta', 'Pa'], c: 1, m: 'Aksara Na' }, { q: 'ꦕ', a: ['Ca', 'Ka', 'Da', 'Sa'], c: 0, m: 'Aksara Ca' }, { q: 'ꦫ', a: ['Wa', 'Ra', 'Ga', 'Ya'], c: 1, m: 'Aksara Ra' }, { q: 'ꦏ', a: ['Ka', 'Ja', 'La', 'Ba'], c: 0, m: 'Aksara Ka' } ],
+                Sedang: [ { q: 'ꦲꦤ', a: ['Ana', 'Nana', 'Caca', 'Rara'], c: 0, m: 'Artinya: Ada' }, { q: 'ꦤꦤ', a: ['Mama', 'Nana', 'Baba', 'Papa'], c: 1, m: 'Artinya: Tadi' }, { q: 'ꦕꦫ', a: ['Cara', 'Mara', 'Saka', 'Dara'], c: 0, m: 'Artinya: Cara' }, { q: 'ꦱꦏ', a: ['Laka', 'Maka', 'Saka', 'Taka'], c: 2, m: 'Artinya: Tiang' }, { q: 'ꦲꦫ', a: ['Hara', 'Bara', 'Kara', 'Sara'], c: 0, m: 'Artinya: Arang' } ],
+                Sulit: [ { q: 'ꦏꦏꦫ', a: ['Kakara', 'Kamera', 'Katara', 'Karaka'], c: 0, m: 'Artinya: Baru Saja' }, { q: 'ꦕꦫꦏ', a: ['Cahaya', 'Caraka', 'Celaka', 'Cemara'], c: 1, m: 'Artinya: Utusan' }, { q: 'ꦲꦤꦏ', a: ['Anaku', 'Anaka', 'Anaki', 'Anake'], c: 1, m: 'Artinya: Anaknya' }, { q: 'ꦤꦫꦤ', a: ['Nara', 'Narana', 'Nurana', 'Nirina'], c: 1, m: 'Artinya: Namanya' }, { q: 'ꦱꦏꦤ', a: ['Sakan', 'Sakata', 'Sakana', 'Sakala'], c: 2, m: 'Artinya: Tiangnya' } ]
+            },
+            Bima: {
+                Mudah: [ { q: 'ᨀ', a: ['Ka', 'Ga', 'Pa', 'Ba'], c: 0, m: 'Aksara Ka' }, { q: 'ᨁ', a: ['Ga', 'Nga', 'Ma', 'Na'], c: 0, m: 'Aksara Ga' }, { q: 'ᨂ', a: ['Nga', 'Pa', 'Ba', 'Ta'], c: 0, m: 'Aksara Nga' }, { q: 'ᨄ', a: ['Pa', 'Ba', 'Ma', 'Ja'], c: 0, m: 'Aksara Pa' }, { q: 'ᨅ', a: ['Ba', 'Na', 'Sa', 'Ka'], c: 0, m: 'Aksara Ba' } ],
+                Sedang: [ { q: 'ᨀᨁ', a: ['Kaga', 'Kapa', 'Kama', 'Kana'], c: 0, m: 'Artinya: Buka' }, { q: 'ᨂᨄ', a: ['Ngaba', 'Ngapa', 'Ngama', 'Ngana'], c: 1, m: 'Artinya: Tanya' }, { q: 'ᨅᨄ', a: ['Bapa', 'Mapa', 'Mana', 'Mata'], c: 0, m: 'Artinya: Bapak' }, { q: 'ᨄᨄ', a: ['Papa', 'Mama', 'Nana', 'Baba'], c: 0, m: 'Artinya: Papan' }, { q: 'ᨀᨄ', a: ['Kapa', 'Kama', 'Kana', 'Kaba'], c: 0, m: 'Artinya: Kapas' } ],
+                Sulit: [ { q: 'ᨀᨁᨄ', a: ['Kagapa', 'Kagaba', 'Kagama', 'Kagana'], c: 0, m: 'Artinya: Bagaimana' }, { q: 'ᨂᨅᨄ', a: ['Ngabapa', 'Ngabama', 'Ngabana', 'Ngabaka'], c: 0, m: 'Artinya: Bicara' }, { q: 'ᨄᨄᨅ', a: ['Papaba', 'Papama', 'Papana', 'Papaka'], c: 0, m: 'Artinya: Papan Ba' }, { q: 'ᨅᨄᨄ', a: ['Bapapa', 'Bapama', 'Bapana', 'Bapaka'], c: 0, m: 'Artinya: Ayah Pa' }, { q: 'ᨀᨀᨁ', a: ['Kakaga', 'Kakapa', 'Kakama', 'Kakana'], c: 0, m: 'Artinya: Buka-buka' } ]
+            },
+            Sumbawa: {
+                Mudah: [ { q: 'ᨀ', a: ['Ka', 'Ga', 'Pa', 'Ba'], c: 0, m: 'Aksara Ka' }, { q: 'ᨁ', a: ['Ga', 'Nga', 'Ma', 'Na'], c: 0, m: 'Aksara Ga' }, { q: 'ᨂ', a: ['Nga', 'Pa', 'Ba', 'Ta'], c: 0, m: 'Aksara Nga' }, { q: 'ᨄ', a: ['Pa', 'Ba', 'Ma', 'Ja'], c: 0, m: 'Aksara Pa' }, { q: 'ᨅ', a: ['Ba', 'Na', 'Sa', 'Ka'], c: 0, m: 'Aksara Ba' } ],
+                Sedang: [ { q: 'ᨀᨁ', a: ['Kaga', 'Kapa', 'Kama', 'Kana'], c: 0, m: 'Artinya: Pintu' }, { q: 'ᨂᨄ', a: ['Ngaba', 'Ngapa', 'Ngama', 'Ngana'], c: 1, m: 'Artinya: Apa' }, { q: 'ᨅᨄ', a: ['Bapa', 'Mapa', 'Mana', 'Mata'], c: 0, m: 'Artinya: Ayah' }, { q: 'ᨄᨄ', a: ['Papa', 'Mama', 'Nana', 'Baba'], c: 0, m: 'Artinya: Papan' }, { q: 'ᨀᨄ', a: ['Kapa', 'Kama', 'Kana', 'Kaba'], c: 0, m: 'Artinya: Kapas' } ],
+                Sulit: [ { q: 'ᨀᨁᨄ', a: ['Kagapa', 'Kagaba', 'Kagama', 'Kagana'], c: 0, m: 'Artinya: Kabar' }, { q: 'ᨂᨅᨄ', a: ['Ngabapa', 'Ngabama', 'Ngabana', 'Ngabaka'], c: 0, m: 'Artinya: Kabar Ba' }, { q: 'ᨄᨄᨅ', a: ['Papaba', 'Papama', 'Papana', 'Papaka'], c: 0, m: 'Artinya: Papan Ba' }, { q: 'ᨅᨄᨄ', a: ['Bapapa', 'Bapama', 'Bapana', 'Bapaka'], c: 0, m: 'Artinya: Ayah Pa' }, { q: 'ᨀᨀᨁ', a: ['Kakaga', 'Kakapa', 'Kakama', 'Kakana'], c: 0, m: 'Artinya: Pintunya' } ]
+            }
+        };
+
+        const maps = {
+            Sasak: { 'a': 'ꦲ', 'n': 'ꦤ', 'c': 'ꦕ', 'r': 'ꦫ', 'k': 'ꦏ', 's': 'ꦱ', 'm': 'ꦩ', 't': 'ꦠ', 'p': 'ꦲꦥ', 'l': 'ꦭ', 'w': 'ꦮ', 'i': 'ꦶ', 'u': 'ꦸ', 'e': 'ꦺ', 'o': 'ꦺꦴ' },
+            Bima: { 'k': 'ᨀ', 'g': 'ᨁ', 'ng': 'ᨂ', 'p': 'ᨄ', 'b': 'ᨅ', 'm': 'ᨆ', 'n': 'ᨇ', 's': 'ᨈ', 't': 'ᨉ', 'd': 'ᨊ', 'j': 'ᨋ', 'y': 'ᨌ', 'w': 'ᨍ', 'l': 'ᨎ', 'r': 'ᨏ' },
+            Sumbawa: { 'k': 'ᨀ', 'g': 'ᨁ', 'ng': 'ᨂ', 'p': 'ᨄ', 'b': 'ᨅ', 'm': 'ᨆ', 'n': 'ᨇ', 's': 'ᨈ', 't': 'ᨉ', 'd': 'ᨊ', 'j': 'ᨋ', 'y': 'ᨌ', 'w': 'ᨍ', 'l': 'ᨎ', 'r': 'ᨏ' }
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            const el = document.getElementById(id);
+            if(el) el.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const navMap = { 
+                'main-dashboard': 'nav-home', 
+                'mode-selection': 'nav-learn', 
+                'tools-trans': 'nav-tools',
+                'community-feed': 'nav-community', 
+                'history-list': 'nav-history' 
+            };
+            if(navMap[id]) document.getElementById(navMap[id]).classList.add('active');
+            
+            if(id === 'main-dashboard') {
+                updateDashboard();
+                initMiniChart();
+            }
+            if(id === 'history-list') renderFullHistory();
+        }
+
+        function loginUser() {
+            const input = document.getElementById('username');
+            state.username = input.value || 'Pengguna';
+            document.getElementById('display-name').innerText = state.username;
+            document.getElementById('user-avatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${state.username}`;
+            document.getElementById('navbar').classList.remove('hidden');
+            loadHistory();
+            showSection('main-dashboard');
+        }
+
+        function loadHistory() {
+            const data = localStorage.getItem('satera_history_final_v4');
+            if(data) state.history = JSON.parse(data);
+        }
+
+        function updateDashboard() {
+            const container = document.getElementById('dashboard-history');
+            if(state.history.length === 0) {
+                container.innerHTML = '<p class="text-[10px] text-center text-slate-400 italic py-4 uppercase font-bold">Lakukan kuis pertama untuk melihat riwayat</p>';
+                return;
+            }
+            const lastThree = state.history.slice(-3).reverse();
+            container.innerHTML = lastThree.map(item => `
+                <div class="history-card p-4 rounded-2xl flex justify-between items-center shadow-sm bg-white mb-2">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-600 uppercase">${item.region} • ${item.level}</p>
+                        <p class="text-[8px] text-slate-400 font-bold">${item.date}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-[var(--blue-sky)]">${item.score}</p>
+                        <div class="flex mt-1">
+                            ${item.results.map(r => `<div class="indicator-dot ${r ? 'dot-correct' : 'dot-wrong'}"></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectLevel(lvl, btn) {
+            state.level = lvl;
+            document.querySelectorAll('.level-btn').forEach(b => { b.classList.remove('selection-active'); b.querySelector('.check-mark').classList.add('hidden'); });
+            btn.classList.add('selection-active'); btn.querySelector('.check-mark').classList.remove('hidden');
+            checkReady();
+        }
+
+        function selectRegion(reg, btn) {
+            state.region = reg;
+            document.querySelectorAll('.region-btn').forEach(b => { b.classList.remove('selection-active'); b.querySelector('.check-mark').classList.add('hidden'); });
+            btn.classList.add('selection-active'); btn.querySelector('.check-mark').classList.remove('hidden');
+            checkReady();
+        }
+
+        function checkReady() {
+            if(state.level && state.region) {
+                const btn = document.getElementById('start-btn');
+                btn.disabled = false; btn.classList.remove('opacity-50', 'bg-slate-300'); btn.classList.add('btn-blue');
+            }
+        }
+
+        function startQuiz() {
+            state.currentIndex = 0; state.score = 0; state.currentAnswers = [];
+            state.questions = db[state.region][state.level];
+            document.getElementById('quiz-info').innerText = `${state.region} • ${state.level}`;
+            showSection('quiz-screen'); renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = state.questions[state.currentIndex];
+            document.getElementById('q-count').innerText = state.currentIndex + 1;
+            document.getElementById('progress-fill').style.width = ((state.currentIndex + 1) / state.questions.length * 100) + '%';
+            
+            document.getElementById('aksara-display').innerText = q.q;
+            // Menampilkan terjemahan/arti kata
+            document.getElementById('aksara-meaning').innerText = q.m;
+            
+            const grid = document.getElementById('options-grid'); grid.innerHTML = '';
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "p-5 rounded-3xl border-2 border-slate-100 bg-white font-bold hover:border-[var(--blue-sky)] transition shadow-sm text-sm";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    const isCorrect = (i === q.c);
+                    if(isCorrect) state.score += 20;
+                    state.currentAnswers.push(isCorrect);
+                    if(state.currentIndex < state.questions.length - 1) { 
+                        state.currentIndex++; renderQuestion(); 
+                    } else { 
+                        saveQuiz(); 
+                    }
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function saveQuiz() {
+            const result = { 
+                score: state.score, 
+                date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }), 
+                region: state.region, 
+                level: state.level,
+                results: state.currentAnswers
+            };
+            state.history.push(result);
+            localStorage.setItem('satera_history_final_v4', JSON.stringify(state.history));
+            document.getElementById('final-score').innerText = state.score;
+            showSection('result-screen');
+        }
+
+        function renderFullHistory() {
+            const container = document.getElementById('history-container');
+            if(state.history.length === 0) {
+                container.innerHTML = '<div class="cute-card p-12 text-center text-slate-400 font-bold uppercase text-xs">Belum ada riwayat kuis</div>';
+                return;
+            }
+            container.innerHTML = state.history.slice().reverse().map(item => `
+                <div class="cute-card p-6 mb-4 shadow-sm border-l-8 ${item.score >= 80 ? 'border-green-400' : 'border-red-400'}">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <p class="font-bold text-sm uppercase text-slate-700">${item.region} • ${item.level}</p>
+                            <p class="text-[9px] text-slate-400 font-bold tracking-widest">${item.date}</p>
+                        </div>
+                        <p class="text-3xl font-bold text-[var(--blue-sky)]">${item.score}</p>
+                    </div>
+                    <div class="flex gap-3 border-t pt-4 border-slate-50">
+                        ${item.results.map((r, idx) => `
+                            <div class="flex flex-col items-center">
+                                <span class="text-[8px] font-bold text-slate-300 mb-1">#${idx+1}</span>
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center ${r ? 'bg-green-500 text-white' : 'bg-red-500 text-white shadow-inner'}">
+                                    <i class="fas ${r ? 'fa-check' : 'fa-times'} text-sm"></i>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initMiniChart() {
+            const canvas = document.getElementById('miniStatsChart'); if (!canvas) return;
+            const ctx = canvas.getContext('2d'); if (miniChartInstance) miniChartInstance.destroy();
+            const scores = state.history.length > 0 ? state.history.slice(-7).map(h => h.score) : [0, 0, 0, 0, 0, 0, 0];
+            miniChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: scores.map((_, i) => '#' + (i + 1)),
+                    datasets: [{ 
+                        data: scores, 
+                        borderColor: '#0EA5E9', 
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)', 
+                        tension: 0.4, 
+                        fill: true, 
+                        pointRadius: 6, 
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: '#3B82F6',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: { 
+                    plugins: { legend: { display: false } }, 
+                    scales: { y: { display: false, min: 0, max: 100 }, x: { grid: { display: false } } }, 
+                    responsive: true, 
+                    maintainAspectRatio: false 
+                }
+            });
+        }
+        
+        function transliterate() {
+            const input = document.getElementById('latin-input').value.toLowerCase();
+            const target = document.getElementById('convert-target').value;
+            const map = maps[target];
+            let result = '';
+            for(let i = 0; i < input.length; i++) {
+                const char = input[i];
+                result += map[char] || char;
+            }
+            document.getElementById('aksara-output').innerText = result || '...';
+        }
+
+        function playSateraVoice() {
+            const text = document.getElementById('latin-input').value;
+            if(!text) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.8;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playQuizVoice() {
+            const q = state.questions[state.currentIndex];
+            const qText = q.a[q.c];
+            const utterance = new SpeechSynthesisUtterance(qText);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.8;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        window.onload = () => { loadHistory(); };
+    </script>
+</body>
+</html>
